@@ -1,6 +1,6 @@
 # Frimdata
 
-SPSS-style statistics inside Claude, built as a **Claude Skill**. See [PRD.md](PRD.md).
+SPSS-style statistics inside Claude, built as a **Claude Skill**. See [PRD.md](PRD.md) for requirements and [TRD.md](TRD.md) for the technical design.
 
 **Status:** phase 0. The skill loads CSV, Excel and SPSS `.sav` files and shows the Variable View. It doesn't do any analyses yet.
 

@@ -68,6 +68,35 @@ def write_sav(df: pd.DataFrame, path: str, **kw) -> None:
     )
 
 
+def write_messy(df: pd.DataFrame) -> None:
+    """Files with common data problems, to test Frimdata's warnings."""
+    rng = np.random.default_rng(7)
+    m = df[["id", "gender", "age", "exam_score"]].head(60).copy()
+    m["satisfaction"] = rng.integers(1, 6, len(m)).astype(float)
+    m.loc[[3, 17, 42], "satisfaction"] = -9          # missing code
+    m["income"] = [f"{x:.0f}" for x in rng.normal(2500, 600, len(m))]
+    m.loc[[5, 20], "income"] = "unknown"              # numbers stored as text
+    m["notes"] = np.nan                               # empty column
+    m["country"] = "NL"                               # same value everywhere
+    m["survey_date"] = [f"{d}/{mo}/2026" for d, mo in zip(rng.integers(1, 28, len(m)),
+                                                          rng.integers(1, 13, len(m)))]  # day/month unclear
+    m.loc[[8, 9], "exam_score"] = np.nan              # blank cells
+    csv_path = os.path.join(SAMPLES, "messy_survey.csv")
+    m.to_csv(csv_path, index=False)
+    # Duplicate column name.
+    with open(csv_path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    lines[0] = lines[0].replace("country", "age")
+    with open(csv_path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+    # Workbook with several sheets.
+    with pd.ExcelWriter(os.path.join(SAMPLES, "multi_sheet.xlsx")) as xw:
+        df.head(100).to_excel(xw, sheet_name="wave1", index=False)
+        df.tail(100).to_excel(xw, sheet_name="wave2", index=False)
+        pd.DataFrame({"note": ["Made-up data for testing Frimdata"]}).to_excel(xw, sheet_name="readme", index=False)
+
+
 def main() -> None:
     os.makedirs(SAMPLES, exist_ok=True)
     os.makedirs(ASSETS, exist_ok=True)
@@ -78,6 +107,8 @@ def main() -> None:
     df.to_excel(os.path.join(SAMPLES, "exam_anxiety.xlsx"), index=False, sheet_name="data")
     # European-style CSV: semicolon separator, decimal comma.
     df.to_csv(os.path.join(SAMPLES, "exam_anxiety_eu.csv"), index=False, sep=";", decimal=",")
+
+    write_messy(df)
 
     small = df.head(5).copy()
     write_sav(small, os.path.join(ASSETS, "selftest.sav"), row_compress=True)

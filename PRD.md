@@ -1,117 +1,96 @@
-# PRD: Frimdata — an open-source, AI-assisted statistics web app
+# PRD: Frimdata — SPSS-style statistics inside Claude
 
 | | |
 |---|---|
-| **Status** | Draft v0.2 — tester version |
+| **Status** | Draft v0.3 — personal tester version |
 | **Date** | 2026-12-02 |
 | **Product name** | Frimdata |
-| **License** | Open source (proposed: Apache-2.0 or MIT) |
+| **Form** | A Claude Skill, used only inside the owner's paid Claude plan |
+| **License** | Open source (proposed: MIT) |
 
 ---
 
 ## 1. Summary
 
-Frimdata is a free, open-source, browser-based statistical analysis tool for students and researchers. It covers the analyses most people use SPSS for (data editing, descriptive statistics, group comparisons, correlation and regression) with a point-and-click interface, and connects to Claude so users can describe their question in plain language, have Claude run the right analysis in Frimdata, and get the results explained in plain language and APA style.
+Frimdata is a **Claude Skill** that turns Claude into an SPSS-style statistics assistant. You upload a data file (CSV, Excel or SPSS `.sav`) in a Claude chat and ask a question in plain language. Claude uses Frimdata's scripts to run the right analysis, shows SPSS-style result tables and charts, explains the results, and writes them up in APA style.
 
-The first release is a **tester version**: a small group of invited users, projects saved online to their account.
+There is **no website, no server and no hosting**. Everything runs inside Claude (claude.ai, desktop app) on the owner's paid plan, using Claude's built-in code execution. For now, the owner is the only user and the purpose is testing.
 
 ## 2. Problem
 
-- **Cost and access.** Commercial statistics packages are expensive. Students lose access after graduation or depend on campus labs and limited licenses.
-- **Installation friction.** Desktop software needs installation, licensing, and specific operating systems.
-- **Choosing the right test is hard.** Students often don't know whether to use a t-test, Mann-Whitney, or ANOVA, or how to check assumptions.
-- **Interpreting output is hard.** Traditional output is dense tables. Turning it into a correct write-up for a thesis or paper takes time and causes errors.
-- **Existing free tools** either need programming (R, Python) or lack guidance on what to do and why.
+- Statistics software like SPSS is expensive and needs installing.
+- Choosing the right test, checking assumptions, and writing up results correctly is hard.
+- Claude can already run Python, but without guidance its analyses vary from chat to chat: different tests, missing effect sizes, inconsistent table layouts, no SPSS-style output.
+
+Frimdata fixes the last point: it gives Claude a fixed, tested set of scripts and rules, so every analysis is done the same correct way, with consistent output.
 
 ## 3. Goals and non-goals
 
-### Goals (v1)
-1. Let a user sign in, import a dataset (CSV, XLSX, SAV) and run a standard analysis in under 5 minutes with no installation.
-2. Cover the core analyses used in undergraduate and master's-level research.
-3. Produce output that is correct (validated against reference implementations) and ready to report (APA-formatted tables and text).
-4. Help users choose and interpret tests through Claude, using their own paid Claude plan, without hiding the underlying statistics.
-5. Save projects online so testers can return to their work from any computer.
-6. Be fully free and open source.
+### Goals (tester version)
+1. Upload a file in Claude and get a correct, well-formatted result within a couple of minutes.
+2. Cover the core analyses used in student and research projects (§6.3).
+3. Every number comes from Frimdata's tested scripts, never from Claude's own arithmetic.
+4. Results that look familiar to SPSS users and are ready to report in APA style.
+5. Zero running cost beyond the existing Claude subscription.
 
-### Non-goals (v1)
-- Advanced methods: factor analysis, reliability analysis (Cronbach's α), repeated-measures ANOVA, mixed models, SEM. (Planned for v2.)
-- Real-time multi-user collaboration.
-- Direct integrations with survey platforms (Qualtrics, Google Forms).
-- A scripting/syntax language, and showing the equivalent Python/R code. (Decided: not now; may be revisited later.)
-- An AI chat built into the Frimdata page itself (needs a separately billed Claude API key; see §6.5).
-- Big-data scale (target: datasets up to ~1M cells in v1).
+### Non-goals (for now)
+- A website, desktop app, server, user accounts, or online project database.
+- Other users. (Sharing the skill with others may come later.)
+- Showing the equivalent Python/R code. (May be revisited later.)
+- Advanced methods: factor analysis, reliability (Cronbach's α), repeated-measures ANOVA, mixed models.
+- Very large datasets (target: up to ~100k rows × 100 columns).
 
-## 4. Target users
+## 4. User
 
-| Persona | Description | Key needs |
-|---|---|---|
-| **Priya, undergraduate student** | Psychology student in a stats course, doing her first research project. Little stats confidence. | Guidance on which test to use, plain-language explanations, APA output to paste into reports. |
-| **Daniel, master's/PhD researcher** | Social-science researcher analyzing survey data for a thesis. Has used SPSS at university. | Familiar workflow, `.sav` import with labels, trustworthy results, assumption checks, exportable tables. |
-| **Dr. Lee, instructor (secondary)** | Teaches intro statistics. | A free tool students can use on any computer; consistent, correct output. |
+**The owner** — uses Frimdata to test whether an SPSS-style workflow inside Claude works well, on their own datasets and sample datasets. Has a paid Claude plan with code execution and skills turned on.
 
-## 5. User stories
+## 5. How it works (user flow)
 
-**Data**
-- As a student, I can upload a CSV, Excel, or SPSS file and see it in a spreadsheet-style grid.
-- As a researcher, I keep my SPSS variable labels, value labels, and missing-value definitions when importing a `.sav` file.
-- As a user, I can define each variable's type (numeric, string, date), measurement level (nominal, ordinal, scale), labels, and missing values.
-- As a user, I can recode variables, compute new variables, and filter/select cases.
-
-**Analysis**
-- As a user, I can run an analysis from menus by picking variables in a dialog.
-- As a user, I see assumption checks (e.g., normality, equal variances) next to the results, with a warning when an assumption is violated and a suggested alternative.
-- As a user, I can see effect sizes and confidence intervals, not only p-values.
-
-**AI (through Claude)**
-- As a user, I add Frimdata as a connector in my Claude app once, and sign in to my Frimdata account.
-- As a student, I can ask Claude about my Frimdata project in plain English ("Do men and women differ in exam anxiety?") and get a recommended test with reasons.
-- As a student, Claude runs the analysis in Frimdata, and the result also appears in my project's output panel.
-- As a student, I can ask Claude to explain any result in plain language.
-- As a researcher, I can ask Claude for an APA-style results paragraph I can edit and copy.
-
-**Output**
-- As a user, all my results appear in an output panel in run order, and I can export them to Word (.docx), PDF, or HTML.
-- As a user, my project (data + metadata + output) is saved online automatically, and I can reopen it from any computer after signing in.
+1. **One-time setup:** in Claude, turn on code execution and upload the Frimdata skill (a zip file) under *Settings → Capabilities → Skills*.
+2. **Start:** open a chat (or a Claude Project), upload a data file, e.g. `survey.sav`.
+3. **Overview:** Claude loads the file with Frimdata and shows a **Variable View**: each variable's name, label, type, measurement level, value labels, missing values, and N.
+4. **Ask:** "Is there a difference in exam anxiety between men and women?"
+5. **Recommend:** Claude names the test it will use (e.g. independent-samples t-test), the variables, and why, and runs it.
+6. **Results:** SPSS-style tables (group statistics, Levene's test, t-test with Welch correction, Cohen's d, 95% CI), an assumption check, and a chart.
+7. **Explain and write up:** a plain-language explanation and an APA-style paragraph.
+8. **Export (optional):** a Word (.docx) report with all tables, charts and write-ups from the chat.
+9. **Continue later:** keep the data file in a Claude Project so it is available in every chat in that project; download the Frimdata **codebook file** (variable settings, recodes) and re-upload it to pick up where you left off.
 
 ## 6. Functional requirements
 
-Priority: **P0** = required for launch, **P1** = should have for launch, **P2** = nice to have.
+Priority: **P0** = required for the tester version, **P1** = should have, **P2** = nice to have.
 
-### 6.1 Data import and export
+### 6.1 Data loading
 | ID | Requirement | Priority |
 |---|---|---|
-| D-1 | Import CSV (delimiter and encoding detection, header row option) | P0 |
-| D-2 | Import Excel .xlsx (choose sheet, header row) | P0 |
-| D-3 | Import SPSS .sav, preserving variable labels, value labels, measurement levels, and user-defined missing values | P0 |
-| D-4 | Export data to CSV, XLSX, and SAV | P1 |
-| D-5 | Projects (data, metadata, output history) saved online to the user's account, auto-saved, listed on a "My projects" page | P0 |
-| D-6 | Sign in (email magic link or Google) and invite-only access for testers | P0 |
-| D-7 | Delete a project and all its data permanently | P0 |
-| D-8 | Download a project as a file (backup) | P1 |
+| D-1 | Load CSV (detect delimiter, encoding, decimal comma) | P0 |
+| D-2 | Load Excel .xlsx (choose sheet, header row) | P0 |
+| D-3 | Load SPSS .sav with variable labels, value labels, measurement levels and user-defined missing values | P0 |
+| D-4 | Guess measurement level (nominal / ordinal / scale) when the file has none, and show it for the user to correct | P0 |
+| D-5 | Show a Variable View summary after loading | P0 |
+| D-6 | Warn about problems: empty columns, numbers stored as text, odd codes like 99/-9 that may be missing values | P1 |
 
-### 6.2 Data editor
+### 6.2 Data preparation (done by Claude through Frimdata scripts, on request)
 | ID | Requirement | Priority |
 |---|---|---|
-| E-1 | **Data View**: virtualized spreadsheet grid, editable cells, smooth with 100k rows | P0 |
-| E-2 | **Variable View**: name, type, label, value labels, missing values, measurement level | P0 |
-| E-3 | Toggle display of values vs. value labels | P0 |
-| E-4 | Compute variable (formula builder: arithmetic, mean/sum of variables, log, etc.) | P0 |
-| E-5 | Recode into same/different variable | P0 |
-| E-6 | Select/filter cases by condition | P0 |
-| E-7 | Sort cases; undo/redo | P1 |
-| E-8 | Split file (run analyses per group) | P2 |
+| E-1 | Set/change variable labels, value labels, measurement level, missing values | P0 |
+| E-2 | Compute new variables (e.g. mean of items, totals, log) | P0 |
+| E-3 | Recode variables (e.g. reverse-score items, group ages into bands) | P0 |
+| E-4 | Filter cases (e.g. only participants who finished) | P0 |
+| E-5 | Every change is logged, and the log is saved in the codebook file | P1 |
+| E-6 | Download the changed dataset as CSV, XLSX or SAV | P1 |
 
-### 6.3 Analyses (v1 scope)
-Every analysis must include: correct statistics, effect sizes, 95% confidence intervals where applicable, and assumption checks where applicable.
+### 6.3 Analyses
+Every analysis must report: correct statistics, effect sizes, 95% confidence intervals where they apply, and assumption checks where they apply.
 
 **Descriptives and charts**
 | ID | Requirement | Priority |
 |---|---|---|
-| A-1 | Frequencies (counts, percentages, cumulative %) | P0 |
-| A-2 | Descriptives (n, mean, median, mode, SD, variance, range, min/max, SE, skewness, kurtosis) | P0 |
+| A-1 | Frequencies (counts, %, valid %, cumulative %) | P0 |
+| A-2 | Descriptives (N, mean, median, mode, SD, variance, range, min/max, SE, skewness, kurtosis) | P0 |
 | A-3 | Crosstabs with row/column/total percentages | P0 |
-| A-4 | Explore: by-group descriptives, normality tests (Shapiro-Wilk, K-S), Q-Q plots | P1 |
-| A-5 | Charts: histogram (with normal curve), bar, box plot, scatter plot (with fit line), pie | P0 |
+| A-4 | Explore: by-group descriptives, Shapiro-Wilk, Q-Q plots | P1 |
+| A-5 | Charts: histogram with normal curve, bar, box plot, scatter with fit line | P0 |
 
 **Group comparisons**
 | ID | Requirement | Priority |
@@ -121,158 +100,135 @@ Every analysis must include: correct statistics, effect sizes, 95% confidence in
 | A-8 | Paired-samples t-test; Cohen's d | P0 |
 | A-9 | One-way ANOVA with post-hoc tests (Tukey HSD, Bonferroni, Games-Howell); η² | P0 |
 | A-10 | Chi-square test of independence and goodness of fit; Cramér's V; Fisher's exact test for 2×2 | P0 |
-| A-11 | Non-parametric: Mann-Whitney U, Wilcoxon signed-rank, Kruskal-Wallis, Friedman | P0 |
+| A-11 | Mann-Whitney U, Wilcoxon signed-rank, Kruskal-Wallis, Friedman | P0 |
 
 **Correlation and regression**
 | ID | Requirement | Priority |
 |---|---|---|
-| A-12 | Pearson and Spearman correlation (matrix, p-values, CIs) | P0 |
-| A-13 | Multiple linear regression: coefficients, standardized β, R², adj. R², F-test, residual plots, VIF, Durbin-Watson | P0 |
-| A-14 | Binary logistic regression: odds ratios with CIs, classification table, Nagelkerke R², Hosmer-Lemeshow | P0 |
-| A-15 | Categorical predictors via automatic dummy coding | P1 |
+| A-12 | Pearson and Spearman correlation matrix with p-values and CIs | P0 |
+| A-13 | Multiple linear regression: B, SE, β, t, p, CIs, R², adj. R², F, VIF, Durbin-Watson, residual plots | P0 |
+| A-14 | Binary logistic regression: B, odds ratios with CIs, Nagelkerke R², classification table, Hosmer-Lemeshow | P0 |
+| A-15 | Categorical predictors with automatic dummy coding | P1 |
 
-### 6.4 Output viewer
+### 6.4 Output
 | ID | Requirement | Priority |
 |---|---|---|
-| O-1 | Output panel listing results in run order with a navigation tree | P0 |
-| O-2 | Tables rendered in APA style (toggle: APA / detailed) | P0 |
-| O-3 | Export output to DOCX, PDF, HTML; copy single table/chart | P0 |
-| O-4 | Show the settings used for each analysis, with "re-run with changes" | P1 |
+| O-1 | Results shown in the chat as SPSS-style tables with clear titles and footnotes (e.g. "a. Levene's test significant, equal variances not assumed") | P0 |
+| O-2 | Charts shown as images in the chat, in a consistent Frimdata style | P0 |
+| O-3 | APA-style results paragraph for every analysis, on request or by default | P0 |
+| O-4 | Plain-language explanation, at beginner or advanced level | P0 |
+| O-5 | Word (.docx) report with APA-formatted tables, charts and write-ups | P1 |
+| O-6 | Each result states the analysis settings used, so it can be repeated exactly | P1 |
 
-### 6.5 AI through Claude (Frimdata connector)
-
-The AI uses the owner's **paid Claude plan** (Pro/Max/Team). A Claude subscription cannot be used as an API key inside another app, so Frimdata provides a **remote MCP connector** that users add in Claude (claude.ai, desktop or mobile app). The conversation happens in Claude; Claude calls Frimdata's tools to read the project and run analyses. Frimdata pays nothing for AI usage.
-
-| ID | Requirement | Priority |
+### 6.5 Claude's behavior (rules in the skill)
+| ID | Rule | Priority |
 |---|---|---|
-| AI-1 | Remote MCP server with sign-in (OAuth) to the user's Frimdata account | P0 |
-| AI-2 | Tools to list projects and read a project's variables (names, labels, types, measurement levels, value labels, N) | P0 |
-| AI-3 | One tool per analysis in §6.3 (e.g. `independent_t_test(project, dv, group, options)`), returning the engine's results as structured data | P0 |
-| AI-4 | Every analysis run by Claude is also saved to the project's output panel, marked "Run by Claude" | P0 |
-| AI-5 | Tool to read existing outputs in a project, so Claude can explain or write up results already run in the web app | P0 |
-| AI-6 | Tool descriptions that tell Claude to check assumptions, report effect sizes, and suggest alternatives when assumptions fail | P1 |
-| AI-7 | Tools to compute/recode variables and filter cases | P2 |
-| AI-8 | "Copy prompt for Claude" button on each output, as a fallback for users without the connector | P1 |
+| R-1 | Always compute with Frimdata scripts; never calculate or round statistics by hand | P0 |
+| R-2 | Before running, state the test, the variables and the reason in one or two lines | P0 |
+| R-3 | Pick tests using Frimdata's test-selection guide (by question type, number of groups, measurement level, paired/independent) | P0 |
+| R-4 | Check assumptions; if one fails, say so and run or suggest the alternative (e.g. Welch, Mann-Whitney) | P0 |
+| R-5 | Ask a short question when the request is ambiguous (e.g. which variable is the outcome) instead of guessing | P0 |
+| R-6 | Copy every number in explanations and write-ups from the script output exactly | P0 |
+| R-7 | Never change the original uploaded file; work on a copy | P0 |
+| R-8 | Warn when the sample is too small for the test, or groups are very unequal | P1 |
 
-**Guardrails:**
-- Claude never computes statistics itself. All numbers come from the Frimdata engine; Claude only chooses analyses and explains results.
-- Tools return metadata and results, not raw rows. A tool that returns sample rows (e.g. for data checks) is opt-in per project.
-- Read-only and analysis tools cannot change or delete data. Data-changing tools (AI-7) are clearly marked so Claude asks before using them.
-- Frimdata works fully without Claude.
+## 7. Skill design
 
-**Later option:** an AI chat panel inside the Frimdata page, using the Claude API (pay-per-use API key, billed separately from Claude plans). Not in the tester version.
+```
+frimdata/
+├── SKILL.md                 # When to use Frimdata, workflow, rules (§6.5), how to call scripts
+├── scripts/
+│   ├── frimdata/            # Python package used by all scripts
+│   │   ├── io.py            # load CSV/XLSX/SAV, codebook save/load, export
+│   │   ├── metadata.py      # variable view, measurement levels, missing values
+│   │   ├── transform.py     # compute, recode, filter, change log
+│   │   ├── descriptives.py  # frequencies, descriptives, crosstabs, explore
+│   │   ├── compare.py       # t-tests, ANOVA, chi-square, non-parametric
+│   │   ├── relate.py        # correlation, linear and logistic regression
+│   │   ├── charts.py        # matplotlib charts in Frimdata style
+│   │   ├── tables.py        # SPSS-style and APA-style table rendering
+│   │   └── report.py        # Word report (python-docx)
+│   └── run.py               # one command-line entry point: run.py <analysis> --data ... --options ...
+├── reference/
+│   ├── test_selection.md    # decision guide for choosing a test
+│   ├── assumptions.md       # each test's assumptions and alternatives
+│   ├── apa_style.md         # APA reporting templates per test
+│   └── interpretation.md    # effect-size benchmarks, how to explain results
+└── tests/                   # reference results (from R) and the test suite — kept in the repo, not in the uploaded zip
+```
 
-## 7. Non-functional requirements
+**How Claude uses it:** Claude reads `SKILL.md`, loads the uploaded file with `run.py load`, then calls `run.py <analysis>` with the chosen variables. Scripts return a structured result (JSON) plus formatted tables and chart files. Claude shows the tables and charts and writes the explanation from the JSON.
+
+**Libraries:** pandas, NumPy, SciPy, statsmodels, matplotlib, openpyxl, python-docx. For `.sav` files: pyreadstat if available in Claude's sandbox; otherwise a fallback (see §10).
+
+**Keeping work between chats:** Claude Skills cannot save data on their own. Persistence comes from:
+- a **Claude Project** holding the data files, and
+- the **codebook file** (`<name>.frimdata.json`: variable settings, recodes, filters, change log) that Frimdata creates and the owner downloads and re-uploads.
+
+## 8. Non-functional requirements
 
 | Area | Requirement |
 |---|---|
-| **Correctness** | Every analysis has automated tests against reference results from R and/or statsmodels/SciPy, matching to at least 6 significant digits. A public validation report is published. |
-| **Performance** | Import a 50k-row × 50-column file in < 5 s; standard analyses complete in < 2 s on that file; grid scrolls at 60 fps. |
-| **Privacy & security** | Data stored encrypted at rest and sent over HTTPS only. Each user sees only their own projects. Users can delete a project permanently. Testers are told clearly that data is stored online and asked not to upload identifiable personal data during testing. No third-party tracking. |
-| **Accessibility** | WCAG 2.1 AA: keyboard navigation for all dialogs and the grid, screen-reader labels, color-blind-safe chart palette. |
-| **Browser support** | Latest two versions of Chrome, Edge, Firefox, Safari on desktop. Mobile is view-only in v1. |
-| **Internationalization** | UI text externalized for translation; English at launch. Locale-aware decimal separators on import. |
-| **Self-hosting** | One-command Docker Compose setup (web app, API, database) for anyone who wants to run their own copy. |
-| **Backups** | Daily database and file-storage backups, kept 14 days. |
+| **Correctness** | Every analysis tested against reference results from R, matching to 6 significant digits. Tests run automatically in this repo (GitHub Actions). |
+| **Speed** | Load a 50k-row file and run a standard analysis in under 30 seconds inside Claude. |
+| **Consistency** | Same data and request give the same test, the same numbers and the same table layout every time. |
+| **Size** | Skill zip small enough to upload to Claude (target < 1 MB; no bundled datasets except a few small samples). |
+| **Privacy** | Data stays inside the owner's Claude account. Frimdata sends nothing anywhere else. |
+| **Cost** | No cost beyond the Claude subscription. Large analyses count toward the plan's usage limits. |
 
-## 8. Proposed architecture
+## 9. Success criteria (testing)
 
-Online project saving and the Claude connector both need a server, so the statistics engine runs on the server in Python. The web app and Claude use the same engine, so results are always identical.
-
-```
-  Browser                                   Claude (user's paid plan)
-  React + TypeScript web app                claude.ai / desktop / mobile
-   • Data grid, dialogs, output viewer              │
-   • Charts (Vega-Lite / Plotly)                    │ MCP over HTTPS (OAuth)
-        │ HTTPS (REST)                              │
-        ▼                                           ▼
-  ┌──────────────────────── Frimdata server (Python) ─────────────────────┐
-  │  FastAPI web API          MCP server (same app, /mcp endpoint)        │
-  │        └──────────┬──────────────┘                                    │
-  │                   ▼                                                   │
-  │  Stats engine: pandas, SciPy, statsmodels, pingouin                   │
-  │  File import: pyreadstat (.sav), openpyxl (.xlsx)                     │
-  │  Auth: magic link / Google sign-in, OAuth for the Claude connector    │
-  └───────────────────┬───────────────────────────────┬───────────────────┘
-                      ▼                               ▼
-            PostgreSQL (users, projects,      Object storage (datasets as
-            variable metadata, outputs)       Parquet files, exports)
-```
-
-**Why this design:**
-- One engine for the web app and Claude, validated once.
-- Online saving is built in from the start.
-- Mature Python statistics libraries, validated against R.
-
-**Hosting for the tester version:** a single small cloud server or a managed platform (e.g. Render, Fly.io, Railway) plus managed Postgres and S3-compatible storage. Expected cost for <100 testers: low (roughly $20–50/month).
-
-**Later option:** moving computation into the browser (Pyodide) for offline use and stronger privacy.
-
-## 9. Key screens (UX outline)
-
-1. **Sign-in** — invite-only during testing.
-2. **My projects** — list of saved projects, New project (upload file), sample datasets.
-3. **Main workspace** — Tabs: *Data View* | *Variable View*; top menu: *File, Edit, Data, Transform, Analyze, Graphs, Help*; save status indicator ("Saved").
-4. **Analysis dialog** — Variable list on the left, target boxes (e.g., "Test variable", "Grouping variable") on the right, *Options* and *Plots* sub-sections, plus "Not sure? Ask Claude" (opens connector setup help).
-5. **Output viewer** — Navigation tree + results; each result has *Copy*, *Copy prompt for Claude*, *Edit & re-run*. Results run by Claude are labeled.
-6. **Connect to Claude** — Short guide with the connector URL and steps to add it in Claude.
-
-Design principle: familiar to SPSS users (menus, data/variable views, dialogs) but with a modern look, an original visual design, and inline guidance for beginners.
-
-## 10. Success metrics (tester version)
-
-| Metric | Target |
+| Criterion | Target |
 |---|---|
-| Active testers | 20–50 |
-| Time from sign-in to first result (median) | < 3 minutes |
-| Analysis discrepancies vs. reference implementations | 0 unresolved |
-| Testers who connect Frimdata to Claude | ≥ 50% |
-| Claude-run analyses where Claude picked an appropriate test (manual review of a sample) | ≥ 90% |
-| Lost or corrupted projects | 0 |
-| Tester satisfaction (survey, 1–5) | ≥ 4.0 |
+| Test datasets analyzed | ≥ 10 real or sample datasets, including at least 3 `.sav` files |
+| Correct test chosen by Claude (owner's review) | ≥ 9 out of 10 requests |
+| Numbers matching reference results | 100% |
+| Numbers in Claude's write-ups matching the script output | 100% |
+| Time from upload to first result | < 2 minutes |
+| Owner would use it instead of SPSS for a real project | Yes / No at end of testing |
+
+## 10. Risks and mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| A needed library (e.g. pyreadstat for `.sav`) is missing in Claude's sandbox and can't be installed | High for `.sav` support | Check in phase 0. Fallbacks: bundle a pure-Python `.sav` reader, or convert `.sav` to CSV + codebook outside Claude |
+| Claude skips the scripts and calculates on its own | High | Strong rules in `SKILL.md`; owner checks against the test datasets; scripts print a "Frimdata" marker on every result |
+| Claude miscopies numbers into the write-up | Medium | Scripts also produce the APA sentence with numbers filled in; Claude adapts the wording but keeps the numbers |
+| Work is lost between chats | Medium | Claude Projects for files; codebook file for settings and changes |
+| Plan usage limits hit with large files or many analyses | Low | Keep script output short; summarize large tables |
+| Trademark confusion with SPSS | Low (private use) | Don't use "SPSS" in the name; describe as "opens .sav files" |
 
 ## 11. Release plan
 
 | Phase | Scope | Indicative duration |
 |---|---|---|
-| **0. Foundations** | Repo, CI, server + database + storage, sign-in, project save/list, import (CSV/XLSX/SAV), data grid, variable view | 6 weeks |
-| **1. Core stats** | Descriptives, charts, t-tests, ANOVA, chi-square, non-parametric, correlation, output viewer | 8 weeks |
-| **2. Regression + export** | Linear and logistic regression, DOCX/PDF export, transforms (compute/recode/filter) | 6 weeks |
-| **3. Claude connector** | MCP server, OAuth, analysis tools, outputs saved to project, setup guide | 4 weeks |
-| **4. Tester release** | Validation report, invite testers, feedback form, bug fixing | 4 weeks |
-| **Later** | Public launch, in-app AI chat (Claude API), reliability/factor analysis/repeated-measures/mixed models, Python/R code view, in-browser computation, more languages | — |
+| **0. Sandbox check** | Confirm which libraries Claude's code execution has (pandas, SciPy, statsmodels, pyreadstat, python-docx); minimal skill that loads CSV/XLSX/SAV and shows the Variable View | 1 week |
+| **1. Core analyses** | Descriptives, charts, t-tests, ANOVA, chi-square, non-parametric tests; SPSS-style tables; test suite against R | 3 weeks |
+| **2. Relationships + prep** | Correlation, linear and logistic regression, compute/recode/filter, codebook file | 3 weeks |
+| **3. Guidance + reporting** | Test-selection guide, assumption handling, APA write-ups, Word report | 2 weeks |
+| **4. Testing** | Owner tests on ≥ 10 datasets, fix issues, tune `SKILL.md` | 2 weeks |
+| **Later** | Share with others; online connector or website if needed; Python/R code view; advanced analyses | — |
 
-## 12. Risks and mitigations
-
-| Risk | Impact | Mitigation |
-|---|---|---|
-| Incorrect statistical results | Very high (trust, research integrity) | Reference-test suite against R; public validation report; use established libraries |
-| Claude gives wrong advice or misstates numbers | High | Claude never computes; tools return exact results; outputs saved in Frimdata as the source of truth; tool descriptions require effect sizes and assumption checks |
-| Testers without a paid Claude plan can't use the AI | Medium | App is fully usable without Claude; "Copy prompt for Claude" works with any Claude plan |
-| Data stored online (privacy, research ethics) | High | Encryption, per-user access, delete option, clear notice, no identifiable data during testing |
-| Server and storage costs | Low | Small tester group; low-cost hosting |
-| `.sav` edge cases (encodings, old versions) | Medium | pyreadstat; test corpus of real-world `.sav` files |
-| Open-source sustainability | Medium | Clear contributor guide, modular analysis plugins, seek grants/sponsors |
-| Trademark confusion with SPSS | Medium | Original name and visual design; don't use "SPSS" in product name or branding; describe compatibility factually ("opens .sav files") |
-
-## 13. Decisions and open questions
+## 12. Decisions and open questions
 
 **Decided**
 - Name: **Frimdata**.
-- AI: uses the owner's paid Claude plan through a Frimdata connector (MCP); no in-app AI chat for now.
-- Projects are saved online (tester version).
+- Runs only inside the owner's paid Claude plan, as a **Claude Skill**. No website, no server, no hosting.
+- For now the owner is the only user; the goal is testing.
 - No Python/R code view for now; may be added later.
+- Data import: CSV, XLSX, SAV.
 
 **Open**
-1. Open-source license (MIT vs. Apache-2.0 vs. GPL)?
-2. Sign-in method: email magic link, Google, or both?
-3. How many testers, and who (which courses or research groups)?
-4. Storage limits per tester (e.g. max file size 50 MB, max 20 projects)?
-5. Which reporting style besides APA is needed (e.g., AMA, Harvard)?
+1. Open-source license (MIT proposed)?
+2. Which Claude surface will be used most: claude.ai in the browser or the desktop app? (Both support skills; worth testing both.)
+3. Should results show SPSS-style tables, APA tables, or both by default?
+4. Which sample datasets to include for testing?
 
 ## Appendix A: Glossary
+- **Claude Skill** — a folder of instructions and scripts uploaded to Claude; Claude loads it when a task matches and can run its scripts with code execution.
+- **Code execution** — Claude's built-in ability to run Python in a secure sandbox inside the chat.
+- **Claude Project** — a workspace in Claude where uploaded files are available to every chat in it.
+- **Codebook file** — Frimdata's file with variable settings and the log of data changes.
 - **APA style** — American Psychological Association reporting format for statistics.
 - **Effect size** — size of an effect independent of sample size (e.g., Cohen's d, η², Cramér's V).
-- **Measurement level** — nominal, ordinal, or scale; determines which analyses are valid.
-- **MCP (Model Context Protocol)** — standard way to connect apps to Claude as "connectors"; Claude can call the app's tools.
 - **.sav** — SPSS data file format.
